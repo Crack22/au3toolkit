@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.11", "3.12"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: 安装
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+      - name: 单元与集成测试
+        run: python -m pytest -q
+      - name: 自建 fixture 端到端（info / verify / extract）
+        shell: bash
+        run: |
+          python tools/make_fixture.py --out fixtures/generated
+          au3tool info fixtures/generated/sample.exe
+          au3tool verify fixtures/generated/sample.exe
+          au3tool extract fixtures/generated/sample.exe -o fixtures/generated/out
