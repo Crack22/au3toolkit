@@ -11,7 +11,15 @@ AutoIt v3 编译脚本提取 / 反编译 / 重打包工具链（纯 Python CLI�
 
 ## 安装
 
-需要 Python 3.11+。
+**Windows 单文件 exe（免装 Python）**：到
+[Releases](https://github.com/Crack22/au3toolkit/releases) 下载 `au3tool.exe`，
+在命令行里直接用：`au3tool.exe info 你的程序.exe`（其余命令同下文，把 `au3tool` 换成 `au3tool.exe`）。
+
+自己打包 exe：`pip install . pyinstaller` 后运行
+`pyinstaller --onefile --console --name au3tool --paths src src/au3tool/__main__.py`，
+产物在 `dist/`。仓库的 Build EXE 工作流也会在打 tag 时自动构建并附到 Release。
+
+**Python 包**：需要 Python 3.11+。
 
 ```bash
 pip install .
