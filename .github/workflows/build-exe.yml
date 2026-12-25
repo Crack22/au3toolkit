@@ -1,0 +1,42 @@
+name: Build EXE
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 安装依赖与 PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          pip install . pyinstaller
+      - name: 打包单文件 exe
+        run: pyinstaller --onefile --console --name au3tool --paths src src/au3tool/__main__.py
+      - name: 冒烟测试 exe
+        shell: bash
+        run: |
+          ./dist/au3tool.exe --help
+          python tools/make_fixture.py --out fixtures/generated
+          ./dist/au3tool.exe info fixtures/generated/sample.exe
+          ./dist/au3tool.exe verify fixtures/generated/sample.exe
+      - name: 上传构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: au3tool-windows-exe
+          path: dist/au3tool.exe
+      - name: 发布到 Release（打 tag 时）
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/au3tool.exe
+          generate_release_notes: true
